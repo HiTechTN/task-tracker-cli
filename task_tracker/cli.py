@@ -12,7 +12,6 @@ from . import __version__
 from .db import add_task, complete_task, delete_task, get_stats, list_tasks
 
 console = Console()
-err_console = Console(stderr=True)
 
 PRIORITY_STYLES = {
     "high": ("red", "🔴"),
@@ -118,7 +117,7 @@ def done(task_id: int):
     if complete_task(task_id):
         console.print(f"✅ Task #[bold]{task_id}[/] marked as done!")
     else:
-        err_console.print(f"[red]❌ Task #[bold]{task_id}[/] not found or already done.[/]")
+        console.print(f"[red]❌ Task #[bold]{task_id}[/] not found or already done.[/]")
 
 
 @cli.command()
@@ -128,7 +127,7 @@ def delete(task_id: int):
     if delete_task(task_id):
         console.print(f"🗑️  Task #[bold]{task_id}[/] deleted.")
     else:
-        err_console.print(f"[red]❌ Task #[bold]{task_id}[/] not found.[/]")
+        console.print(f"[red]❌ Task #[bold]{task_id}[/] not found.[/]")
 
 
 @cli.command()

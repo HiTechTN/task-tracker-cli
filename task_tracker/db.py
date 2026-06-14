@@ -9,16 +9,18 @@ import psycopg2
 import psycopg2.extras
 from psycopg2 import sql
 
-DB_URL = os.getenv(
-    "DATABASE_URL",
-    "postgresql://opencode:opencode_mcp_pass@localhost:5432/opencode_mcp",
-)
+def _get_db_url() -> str:
+    """Get the database URL from env or fall back to local dev default."""
+    return os.getenv(
+        "DATABASE_URL",
+        "postgresql://opencode:opencode_mcp_pass@localhost:5432/opencode_mcp",
+    )
 
 
 @contextmanager
-def get_connection() -> Generator:
+def _get_connection() -> Generator:
     """Get a database connection as a context manager."""
-    conn = psycopg2.connect(DB_URL)
+    conn = psycopg2.connect(_get_db_url())
     try:
         yield conn
         conn.commit()
@@ -31,7 +33,7 @@ def get_connection() -> Generator:
 
 def add_task(description: str, priority: str = "medium") -> int:
     """Add a new task and return its ID."""
-    with get_connection() as conn:
+    with _get_connection() as conn:
         with conn.cursor() as cur:
             cur.execute(
                 sql.SQL(
@@ -45,7 +47,7 @@ def add_task(description: str, priority: str = "medium") -> int:
 
 def list_tasks(status: Optional[str] = None) -> list[dict]:
     """List tasks, optionally filtered by status."""
-    with get_connection() as conn:
+    with _get_connection() as conn:
         with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
             if status:
                 cur.execute(
@@ -70,7 +72,7 @@ def list_tasks(status: Optional[str] = None) -> list[dict]:
 
 def complete_task(task_id: int) -> bool:
     """Mark a task as done. Returns True if a task was updated."""
-    with get_connection() as conn:
+    with _get_connection() as conn:
         with conn.cursor() as cur:
             cur.execute(
                 sql.SQL(
@@ -83,7 +85,7 @@ def complete_task(task_id: int) -> bool:
 
 def delete_task(task_id: int) -> bool:
     """Delete a task by ID. Returns True if a task was deleted."""
-    with get_connection() as conn:
+    with _get_connection() as conn:
         with conn.cursor() as cur:
             cur.execute(
                 sql.SQL("DELETE FROM tasks WHERE id = %s"),
@@ -94,7 +96,7 @@ def delete_task(task_id: int) -> bool:
 
 def get_stats() -> dict:
     """Get task statistics."""
-    with get_connection() as conn:
+    with _get_connection() as conn:
         with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
             cur.execute(
                 sql.SQL(
